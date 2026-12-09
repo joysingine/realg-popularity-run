@@ -2,7 +2,7 @@
 (function(){
 const VIEWS4=[['Follow',.62,720],['Close-up',.32,300],['Top-down',1.25,1150],['Low hero',.17,400],['Wide',.78,1550]];
 const RINGS=[['None',null],['Gold','#ffd21a'],['Cyan','#33e0ff'],['Pink','#ff5ac8'],['Lime','#7dff3a']];
-let CFG={sfx:true,music:true,view:0,ring:0};
+let CFG={sfx:true,music:true,view:0,ring:0,speed:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('rg4_cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('rg4_cfg',JSON.stringify(CFG))}catch(e){}};
 let LB=[];try{LB=JSON.parse(localStorage.getItem('rg4_lb')||'[]');if(!Array.isArray(LB))LB=[]}catch(e){LB=[]}
@@ -102,7 +102,7 @@ function recordScore(){
   const wasDead=PL.dead,pz=PL.z,ph0=Math.floor(PL.ph*2),h0=PL.hurtT;
   if(!wasDead){
     for(const k in ACT)ACT[k]=Math.max(0,ACT[k]-dt);
-    window.SPDMUL=ACT.fruit>0?1.65:1;
+    window.SPDMUL=(ACT.fruit>0?1.65:1)*(CFG.speed||1);
     if(ACT.shield>0||ACT.cloak>0)PL.inv=Math.max(PL.inv,.35);
     if(ACT.cloak>0)for(const q of NPCS)if(q.st===2)q.seen=1;
     window.G_ALPHA=ACT.cloak>0?(ACT.cloak<2?.35+.4*Math.abs(Math.sin(time*14)):.3):1}
@@ -187,10 +187,14 @@ function drawPanel(){
   txt(g,{set:'SETTINGS',lb:'LEADERBOARD',cu:'CUSTOMIZE'}[PANEL],835,py+88,'#ffd21a','#000',10);
   const lab=(s,y)=>{g.textAlign='left';g.font='italic 800 32px "Trebuchet MS",Arial';g.fillStyle='#fff';g.fillText(s,px+45,y)};
   if(PANEL==='set'){
-    lab('Sound effects',py+160);pbtn(px+565,py+118,190,62,CFG.sfx?'ON':'OFF',CFG.sfx,()=>{CFG.sfx=!CFG.sfx;saveCfg()});
-    lab('Music',py+250);pbtn(px+565,py+208,190,62,CFG.music?'ON':'OFF',CFG.music,()=>{CFG.music=!CFG.music;saveCfg();setMusic()});
-    lab('Fullscreen',py+340);pbtn(px+565,py+298,190,62,'TOGGLE',false,()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
-    lab('Leaderboard',py+430);pbtn(px+565,py+388,190,62,'CLEAR',false,()=>{LB=[];saveLB()});
+    lab('Sound effects',py+150);pbtn(px+565,py+108,190,62,CFG.sfx?'ON':'OFF',CFG.sfx,()=>{CFG.sfx=!CFG.sfx;saveCfg()});
+    lab('Music',py+225);pbtn(px+565,py+183,190,62,CFG.music?'ON':'OFF',CFG.music,()=>{CFG.music=!CFG.music;saveCfg();setMusic()});
+    lab('Fullscreen',py+300);pbtn(px+565,py+258,190,62,'TOGGLE',false,()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+    lab('Leaderboard',py+375);pbtn(px+565,py+333,190,62,'CLEAR',false,()=>{LB=[];saveLB()});
+    lab('Game speed (1.0x = normal)',py+450);
+    pbtn(px+470,py+408,70,62,'-',false,()=>{CFG.speed=Math.max(.6,Math.round(((CFG.speed||1)-.1)*10)/10);saveCfg()},34);
+    pbtn(px+685,py+408,70,62,'+',false,()=>{CFG.speed=Math.min(1.6,Math.round(((CFG.speed||1)+.1)*10)/10);saveCfg()},34);
+    g.textAlign='center';g.font='italic 900 34px "Trebuchet MS",Arial';g.fillStyle='#ffd21a';g.fillText((CFG.speed||1).toFixed(1)+'x',px+612,py+450);
     g.textAlign='center';g.font='italic 700 22px "Trebuchet MS",Arial';g.fillStyle='#ddd';
     g.fillText('Walk: W A S D   \u2022   Run: Arrow keys   \u2022   Jump: SPACE (again in the air = backflip)',835,py+510);
   }else if(PANEL==='lb'){

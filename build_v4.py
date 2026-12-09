@@ -44,7 +44,7 @@ patch("calibrate();TB=buildTitleBG(treeS,towerS);LG=buildLogo();",
       "calibrate();TB=buildTitleBG(treeS,towerS);LG=buildLogo();ld.textContent='Building the 3D world\u2026';await wait(40);try{V3.init()}catch(e){V3.fail=String(e&&e.stack||e)}if(!V3.ready){ld.textContent='3D error: '+V3.fail;return}", 1)
 # v4 patches on the template: walk/run speed, endless world
 patch("let mx=235*mob;if(PL.dashT>0)mx=520;",
-      "let mx=(window.RUNF?310:150)*(window.SPDMUL||1)*mob;if(PL.dashT>0)mx=640*(window.SPDMUL||1);", 1)
+      "let mx=(window.RUNF?235:120)*(window.SPDMUL||1)*mob;if(PL.dashT>0)mx=520*(window.SPDMUL||1);", 1)
 patch("x=clamp(PL.x+Math.cos(a)*d,120,WW-120),y=clamp(PL.y+Math.sin(a)*d,120,WH-120)",
       "x=PL.x+Math.cos(a)*d,y=PL.y+Math.sin(a)*d", 1)
 patch("e.x=clamp(e.x,50,WW-50);e.y=clamp(e.y,50,WH-50);return hit}", "return hit}", 1)

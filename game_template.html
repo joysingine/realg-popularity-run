@@ -414,7 +414,7 @@ function update(dt){
     if(q.st===2){fc++;
       const bx=-PL.hx,by=-PL.hy,sx=-by,sy=bx,s=q.slot,along=55+(s%9)*26+(Math.floor(s/9))*8,lat=(((s*.618)%1)-.5)*(160+Math.min(260,s*2.2));
       const tx2=PL.x+bx*along+sx*lat,ty2=PL.y+by*along+sy*lat,ddx=tx2-q.x,ddy=ty2-q.y,dd=Math.hypot(ddx,ddy);
-      const spd=clamp(dd*4.5,0,Math.max(PL.sp*1.3+90,230));
+      const spd=clamp(dd*4,0,Math.max(PL.sp*1.15+70,180));
       if(dd>2){q.vx+=((ddx/dd)*spd-q.vx)*Math.min(1,dt*14);q.vy+=((ddy/dd)*spd-q.vy)*Math.min(1,dt*14)}
       q.x+=q.vx*dt;q.y+=q.vy*dt;resolve(q,11);q.sp=Math.hypot(q.vx,q.vy);q.ph+=q.sp*dt*.085+dt*2;
       if(d2>1500*1500){const p=randFree(300,600,12);q.x=p[0];q.y=p[1]}
