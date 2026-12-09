@@ -362,8 +362,10 @@ function randFree(minD,maxD,r){for(let i=0;i<60;i++){const a=R()*6.283,d=rr(minD
 function startGame(){state='play';PL.x=2000;PL.y=2170;PL.vx=PL.vy=0;PL.aura=0;PL.followers=0;PL.shown=0;PL.flipT=0;PL.z=0;
   NPCS.length=0;for(let i=0;i<110;i++){const p=randFree(i<10?260:380,i<10?520:1900,12);spawnNPC(p[0],p[1])}
   PICK.length=0;for(let i=0;i<64;i++){const p=randFree(150,2000,18);PICK.push({x:p[0],y:p[1],ph:R()*6,hide:0})}
-  POP.length=0;PART.length=0;hintT=0;pop('Be Seen. Gain Aura. Get Chased!',2000,2000,'#ffd400',30)}
+  POP.length=0;PART.length=0;hintT=0;window.toast&&window.toast()}
 let hintT=0;
+window.toast=function(){try{let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:8;pointer-events:none;background:rgba(10,10,10,.88);border-radius:12px;padding:1.2vmin 3vmin;font:italic 800 4.2vmin "Trebuchet MS",Arial,sans-serif;color:#fff;white-space:nowrap;opacity:0;transition:opacity .5s;text-shadow:0 0 4px #000';d.innerHTML='Be Seen. Gain <span style="color:#ffd21a">Aura.</span> Get Chased!';document.body.appendChild(d)}
+d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity='0'},3200)}catch(e){}};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();if(keys[k])return;keys[k]=true;onKey(k)});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')paused=true});
@@ -510,9 +512,9 @@ function drawHUD(){
   ctx.textAlign='right';txt(ctx,'REAL-',-10,-8,'#fff','#000',10);ctx.textAlign='left';txt(ctx,'G',0,-8,'#ffe21a','#000',10);
   ctx.font='italic 900 36px Impact,"Arial Black",sans-serif';ctx.textAlign='center';txt(ctx,'POPULARITY RUN',0,38,'#ffe21a','#000',7);ctx.restore();
   // tagline ribbon
-  ctx.save();ctx.translate(vw-430,50);ctx.rotate(-.05);ctx.fillStyle='rgba(10,10,10,.9)';rrect(ctx,-20,-30,420,56,10);ctx.fill();
-  ctx.font='italic 800 25px "Trebuchet MS",Arial,sans-serif';ctx.textAlign='left';let x=0;
-  for(const[t,c]of[['Be Seen. ','#fff'],['Gain ','#fff'],['Aura. ','#ffd21a'],['Get Chased!','#fff']]){ctx.fillStyle=c;ctx.fillText(t,x,6);x+=ctx.measureText(t).width}ctx.restore();
+  /*ribbon removed*/
+  /*ribbon removed*/
+  /*ribbon removed*/
   // meters
   const bw=220,bx=vw/2-bw/2,by=941-38;
   ctx.fillStyle='rgba(0,0,0,.55)';rrect(ctx,bx,by,bw,14,7);ctx.fill();

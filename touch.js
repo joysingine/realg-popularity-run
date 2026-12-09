@@ -84,7 +84,7 @@ const knob=document.createElement('div');knob.className='knob';joy.appendChild(k
  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);joy.addEventListener('contextmenu',e=>e.preventDefault())}
 
 // action buttons (bottom left, clear of the joystick and the play area)
-const R='left:calc(RVmin + env(safe-area-inset-left,0px));bottom:calc(BVmin + env(safe-area-inset-bottom,0px));';
+const R='left:calc(RVvmin + env(safe-area-inset-left,0px));bottom:calc(BVvmin + env(safe-area-inset-bottom,0px));';
 const pos=(r,b,s)=>R.replace('RV',r).replace('BV',b)+'width:'+s+'vmin;height:'+s+'vmin;';
 tap(mk('JUMP',pos(4,4,22),''),()=>onKey(' '));
 tap(mk('FLIP',pos(28,5,14),''),()=>onKey('f'));
