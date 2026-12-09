@@ -364,7 +364,7 @@ function catmull(P,n){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.m
 /* ================= canvas ================= */
 const cv=document.getElementById('g'),ctx=cv.getContext('2d');
 let CW=0,CH=0,Z=1,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.width=Math.floor(innerWidth*DPR);CH=cv.height=Math.floor(innerHeight*DPR);Z=CH/900}
+function resize(){DPR=Math.min((window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1:2,window.devicePixelRatio||1);CW=cv.width=Math.floor(innerWidth*DPR);CH=cv.height=Math.floor(innerHeight*DPR);Z=CH/900}
 addEventListener('resize',resize);resize();
 const WW=4000,WH=4000,GS=.6;
 
@@ -718,7 +718,7 @@ function update(dt){
   PL.dashCD=Math.max(0,PL.dashCD-dt);PL.dashT=Math.max(0,PL.dashT-dt);PL.slideT=Math.max(0,PL.slideT-dt);PL.slideCD=Math.max(0,PL.slideCD-dt);
   let near=0;for(const q of NPCS)if(q.st===2){const dx=q.x-PL.x,dy=q.y-PL.y;if(dx*dx+dy*dy<3000)near++}
   const mob=1-Math.min(.3,near*.016);
-  let mx=(window.RUNF?235:120)*(window.SPDMUL||1)*mob;if(PL.dashT>0)mx=520*(window.SPDMUL||1);if(PL.slideT>0)mx=Math.max(mx,330+PL.slideT*190);
+  let mx=(window.RUNF?310:150)*(window.SPDMUL||1)*mob;if(PL.dashT>0)mx=640*(window.SPDMUL||1);if(PL.slideT>0)mx=Math.max(mx,330+PL.slideT*190);
   let tx=ix*mx,ty=iy*mx;if(PL.slideT>0&&!il){tx=PL.hx*mx;ty=PL.hy*mx}
   const k=1-Math.exp(-dt*(PL.dashT>0?14:9));PL.vx+=(tx-PL.vx)*k;PL.vy+=(ty-PL.vy)*k;PL.sp=Math.hypot(PL.vx,PL.vy);
   if(PL.sp>30){PL.hx=PL.vx/PL.sp;PL.hy=PL.vy/PL.sp}
@@ -742,8 +742,8 @@ function update(dt){
     if(q.st===2){fc++;
       const bx=-PL.hx,by=-PL.hy,sx=-by,sy=bx,s=q.slot,along=55+(s%9)*26+(Math.floor(s/9))*8,lat=(((s*.618)%1)-.5)*(160+Math.min(260,s*2.2));
       const tx2=PL.x+bx*along+sx*lat,ty2=PL.y+by*along+sy*lat,ddx=tx2-q.x,ddy=ty2-q.y,dd=Math.hypot(ddx,ddy);
-      const spd=clamp(dd*3.2,0,Math.max(PL.sp*1.12+50,150));
-      if(dd>2){q.vx+=((ddx/dd)*spd-q.vx)*Math.min(1,dt*8);q.vy+=((ddy/dd)*spd-q.vy)*Math.min(1,dt*8)}
+      const spd=clamp(dd*4.5,0,Math.max(PL.sp*1.3+90,230));
+      if(dd>2){q.vx+=((ddx/dd)*spd-q.vx)*Math.min(1,dt*14);q.vy+=((ddy/dd)*spd-q.vy)*Math.min(1,dt*14)}
       q.x+=q.vx*dt;q.y+=q.vy*dt;resolve(q,11);q.sp=Math.hypot(q.vx,q.vy);q.ph+=q.sp*dt*.085+dt*2;
       if(d2>1500*1500){const p=randFree(300,600,12);q.x=p[0];q.y=p[1]}
     }
@@ -958,9 +958,9 @@ function drawTitle(t){
 /* ================= loop ================= */
 let last=0,booted=false;
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  const dt=Math.min(.12,(now-last)/1000||.016);last=now;
   if(state==='title'){time+=dt;drawTitle(time)}
-  else{if(!paused)update(dt);drawWorld();drawVignette();drawHUD()}
+  else{if(!paused){let r=dt;while(r>1e-4){const s=Math.min(r,.033);update(s);r-=s}}drawWorld();drawVignette();drawHUD()}
   requestAnimationFrame(frame)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
@@ -1385,7 +1385,7 @@ update=function(dt){
 
 /* ---------- per-frame render ---------- */
 V3.frame=function(){
-  const now=performance.now(),dt=Math.min(.05,(now-(V3.lt||now))/1000);V3.lt=now;
+  const now=performance.now(),dt=Math.min(.12,(now-(V3.lt||now))/1000);V3.lt=now;
   if(gc.width!==CW||gc.height!==CH){gc.width=CW;gc.height=CH}
   if(keys['q'])V3.az-=1.7*dt;if(keys['e'])V3.az+=1.7*dt;
   V3.pit+=(V3.tPit-V3.pit)*Math.min(1,dt*5);V3.dist+=(V3.tDist-V3.dist)*Math.min(1,dt*5);
@@ -1658,7 +1658,7 @@ const COVER=new Image();COVER.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgA
 let HOVER=null,PANEL=0,PBTN=[];
 const BTN=[{id:'play',x:262,y:498,w:668,h:216,r:40},{id:'set',cx:122,cy:812,r:68},{id:'lb',cx:318,cy:812,r:68},{id:'cu',cx:515,cy:812,r:68}];
 const hitB=(b,x,y)=>b.cx!==undefined?Math.hypot(x-b.cx,y-b.cy)<=b.r:(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
-const coverXf=()=>{const sc=Math.max(CW/1671,CH/941);return{sc,ox:(CW-1671*sc)/2,oy:(CH-941*sc)/2}};
+const coverXf=()=>{const sc=Math.min(CW/1671,CH/941);return{sc,ox:(CW-1671*sc)/2,oy:(CH-941*sc)/2}};
 function dpos(e){const f=coverXf(),px=e.clientX*CW/innerWidth,py=e.clientY*CH/innerHeight;return[(px-f.ox)/f.sc,(py-f.oy)/f.sc]}
 function pbtn(x,y,w,h,label,on,fn,fs){
   rrect(ctx,x,y,w,h,16);ctx.fillStyle=on?'#ffd21a':'#2b2418';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=on?'#fff':'#6b5a2e';ctx.stroke();
@@ -1694,7 +1694,8 @@ function drawPanel(){
   if(!(COVER.complete&&COVER.naturalWidth)){_dt(t);return}
   const f=coverXf();
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,CW,CH);
-  ctx.setTransform(f.sc,0,0,f.sc,f.ox,f.oy);ctx.drawImage(COVER,0,0,1671,941);
+  {const bs=Math.max(CW/1671,CH/941);ctx.setTransform(bs,0,0,bs,(CW-1671*bs)/2,(CH-941*bs)/2);ctx.drawImage(COVER,0,0,1671,941);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,CW,CH)}
+ctx.setTransform(f.sc,0,0,f.sc,f.ox,f.oy);ctx.drawImage(COVER,0,0,1671,941);
   const pu=.5+.5*Math.sin(t*3.5);
   
   if(HOVER&&HOVER!=='play'&&!PANEL){const b=BTN.find(x=>x.id===HOVER);ctx.lineWidth=9;ctx.strokeStyle='rgba(255,255,255,.9)';

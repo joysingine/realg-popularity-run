@@ -407,7 +407,7 @@ update=function(dt){
 
 /* ---------- per-frame render ---------- */
 V3.frame=function(){
-  const now=performance.now(),dt=Math.min(.05,(now-(V3.lt||now))/1000);V3.lt=now;
+  const now=performance.now(),dt=Math.min(.12,(now-(V3.lt||now))/1000);V3.lt=now;
   if(gc.width!==CW||gc.height!==CH){gc.width=CW;gc.height=CH}
   if(keys['q'])V3.az-=1.7*dt;if(keys['e'])V3.az+=1.7*dt;
   V3.pit+=(V3.tPit-V3.pit)*Math.min(1,dt*5);V3.dist+=(V3.tDist-V3.dist)*Math.min(1,dt*5);

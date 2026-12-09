@@ -36,7 +36,7 @@ function catmull(P,n){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.m
 /* ================= canvas ================= */
 const cv=document.getElementById('g'),ctx=cv.getContext('2d');
 let CW=0,CH=0,Z=1,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.width=Math.floor(innerWidth*DPR);CH=cv.height=Math.floor(innerHeight*DPR);Z=CH/900}
+function resize(){DPR=Math.min((window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1:2,window.devicePixelRatio||1);CW=cv.width=Math.floor(innerWidth*DPR);CH=cv.height=Math.floor(innerHeight*DPR);Z=CH/900}
 addEventListener('resize',resize);resize();
 const WW=4000,WH=4000,GS=.6;
 
@@ -414,8 +414,8 @@ function update(dt){
     if(q.st===2){fc++;
       const bx=-PL.hx,by=-PL.hy,sx=-by,sy=bx,s=q.slot,along=55+(s%9)*26+(Math.floor(s/9))*8,lat=(((s*.618)%1)-.5)*(160+Math.min(260,s*2.2));
       const tx2=PL.x+bx*along+sx*lat,ty2=PL.y+by*along+sy*lat,ddx=tx2-q.x,ddy=ty2-q.y,dd=Math.hypot(ddx,ddy);
-      const spd=clamp(dd*3.2,0,Math.max(PL.sp*1.12+50,150));
-      if(dd>2){q.vx+=((ddx/dd)*spd-q.vx)*Math.min(1,dt*8);q.vy+=((ddy/dd)*spd-q.vy)*Math.min(1,dt*8)}
+      const spd=clamp(dd*4.5,0,Math.max(PL.sp*1.3+90,230));
+      if(dd>2){q.vx+=((ddx/dd)*spd-q.vx)*Math.min(1,dt*14);q.vy+=((ddy/dd)*spd-q.vy)*Math.min(1,dt*14)}
       q.x+=q.vx*dt;q.y+=q.vy*dt;resolve(q,11);q.sp=Math.hypot(q.vx,q.vy);q.ph+=q.sp*dt*.085+dt*2;
       if(d2>1500*1500){const p=randFree(300,600,12);q.x=p[0];q.y=p[1]}
     }
@@ -630,9 +630,9 @@ function drawTitle(t){
 /* ================= loop ================= */
 let last=0,booted=false;
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  const dt=Math.min(.12,(now-last)/1000||.016);last=now;
   if(state==='title'){time+=dt;drawTitle(time)}
-  else{if(!paused)update(dt);drawWorld();drawVignette();drawHUD()}
+  else{if(!paused){let r=dt;while(r>1e-4){const s=Math.min(r,.033);update(s);r-=s}}drawWorld();drawVignette();drawHUD()}
   requestAnimationFrame(frame)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){

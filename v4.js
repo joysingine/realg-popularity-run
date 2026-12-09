@@ -173,7 +173,7 @@ const COVER=new Image();COVER.src='@@COVER@@';
 let HOVER=null,PANEL=0,PBTN=[];
 const BTN=[{id:'play',x:262,y:498,w:668,h:216,r:40},{id:'set',cx:122,cy:812,r:68},{id:'lb',cx:318,cy:812,r:68},{id:'cu',cx:515,cy:812,r:68}];
 const hitB=(b,x,y)=>b.cx!==undefined?Math.hypot(x-b.cx,y-b.cy)<=b.r:(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
-const coverXf=()=>{const sc=Math.max(CW/1671,CH/941);return{sc,ox:(CW-1671*sc)/2,oy:(CH-941*sc)/2}};
+const coverXf=()=>{const sc=Math.min(CW/1671,CH/941);return{sc,ox:(CW-1671*sc)/2,oy:(CH-941*sc)/2}};
 function dpos(e){const f=coverXf(),px=e.clientX*CW/innerWidth,py=e.clientY*CH/innerHeight;return[(px-f.ox)/f.sc,(py-f.oy)/f.sc]}
 function pbtn(x,y,w,h,label,on,fn,fs){
   rrect(ctx,x,y,w,h,16);ctx.fillStyle=on?'#ffd21a':'#2b2418';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=on?'#fff':'#6b5a2e';ctx.stroke();
@@ -209,7 +209,8 @@ function drawPanel(){
   if(!(COVER.complete&&COVER.naturalWidth)){_dt(t);return}
   const f=coverXf();
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,CW,CH);
-  ctx.setTransform(f.sc,0,0,f.sc,f.ox,f.oy);ctx.drawImage(COVER,0,0,1671,941);
+  {const bs=Math.max(CW/1671,CH/941);ctx.setTransform(bs,0,0,bs,(CW-1671*bs)/2,(CH-941*bs)/2);ctx.drawImage(COVER,0,0,1671,941);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,CW,CH)}
+ctx.setTransform(f.sc,0,0,f.sc,f.ox,f.oy);ctx.drawImage(COVER,0,0,1671,941);
   const pu=.5+.5*Math.sin(t*3.5);
   
   if(HOVER&&HOVER!=='play'&&!PANEL){const b=BTN.find(x=>x.id===HOVER);ctx.lineWidth=9;ctx.strokeStyle='rgba(255,255,255,.9)';
